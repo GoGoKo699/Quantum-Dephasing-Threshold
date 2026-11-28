@@ -69,25 +69,53 @@ function mathCompiler() {
 // Self-contained function executed inside the hosted page, also exercised by the
 // local-browser regression fixture. It never injects styling or renders TeX there.
 function inspectArticle(root, expected) {
-  function canonical(e, inherited='') {
+  function canonical(e, operators, inherited='') {
     const tag=e.localName;
     if (['annotation','annotation-xml','mspace'].includes(tag)) return [];
     const variant=e.getAttribute('mathvariant') || inherited;
     if (['mi','mo','mn','mtext','ms'].includes(tag)) {
       const text=e.textContent.trim();
-      return text?[[tag,text,variant]]:[];
+      if(!text) return [];
+      const token=[tag,text,variant];
+      if(tag==='mo') operators.push({token,element:e});
+      return [token];
     }
     // Preserve each structural child slot: flattening numerator and denominator
     // together would confuse (a+b)/c with a/(b+c), and similarly for scripts.
     const children=[...e.children].filter(c=>!['annotation','annotation-xml','mspace'].includes(c.localName))
-      .map(c=>canonical(c,variant));
+      .map(c=>canonical(c,operators,variant));
     if (['math','mrow','mstyle','semantics'].includes(tag)) return children.flat();
     const semantic={};
     for (const name of ['notation','accent','accentunder','linethickness','bevelled','open','close','separators']) if(e.hasAttribute(name)) semantic[name]=e.getAttribute(name);
     // A table cell is an inferred row (a sequence), not a fixed-arity operator.
     // GitHub inserts empty mrow alignment nodes; ignore those inside the cell
     // while preserving the cell and row themselves, including empty cells.
-    return [[tag,semantic,tag==='mtd'?children.flat():children]];
+    const cells=tag==='mtd'?children.flat():children;
+    if(tag==='mtd' && e.parentElement?.localName==='mlabeledtr' &&
+       e.parentElement.firstElementChild===e &&
+       cells.length && cells.every(token=>token[0]==='mtext' && token[2]===cells[0][2])) {
+      const label=cells.map(token=>token[1]).join('');
+      // GitHub may split a numeric equation label across text nodes.
+      // Preserve the number and leave the mathematical cells untouched.
+      if(/^\([0-9]+\)$/.test(label)) return [[tag,semantic,[['mtext',label,cells[0][2]]]]];
+    }
+    return [[tag,semantic,cells]];
+  }
+  function reconcileOperators(expected, actual, tex) {
+    if(expected.length!==actual.length) return [];
+    const aliases=[];
+    for(let i=0;i<expected.length;i++) {
+      const reference=expected[i], hosted=actual[i];
+      const command=hosted.element.getAttribute('data-latex');
+      // Match only the observed alias for an ordinary norm fence. In particular,
+      // MathJax's U+2225 for \parallel has no ordinary-operator class here.
+      if(reference.token[1]==='∥' && hosted.token[1]==='‖' &&
+         reference.element.getAttribute('data-mjx-texclass')==='ORD' && command==='\\|') {
+        hosted.token[1]=reference.token[1];
+        aliases.push('norm-fence');
+      }
+    }
+    return aliases;
   }
   function plain(math) {
     const copy=math.cloneNode(true);
@@ -113,13 +141,20 @@ function inspectArticle(root, expected) {
     const errors=[];
     if(nodes.length!==1) errors.push('Expected one accessible MathML representation; found '+nodes.length);
     const actual=nodes[0],want=expected[i];
-    let expectedSignature=null,actualSignature=null;
-    if(actual) actualSignature=JSON.stringify(canonical(actual));
+    let expectedSignature=null,operatorAliases=[];
+    const actualOperators=[];
+    const actualTree=actual?canonical(actual,actualOperators):null;
     if(want) {
       const parsed=new DOMParser().parseFromString(want.mml,'application/xml');
       if(parsed.querySelector('parsererror,merror')) errors.push('Source compiler returned invalid/error MathML');
-      else expectedSignature=JSON.stringify(canonical(parsed.documentElement));
+      else {
+        const expectedOperators=[];
+        const expectedTree=canonical(parsed.documentElement,expectedOperators);
+        expectedSignature=JSON.stringify(expectedTree);
+        operatorAliases=reconcileOperators(expectedOperators,actualOperators);
+      }
     }
+    const actualSignature=actualTree===null?null:JSON.stringify(actualTree);
     if(!want) errors.push('Unexpected extra hosted expression');
     const match=!!actual && !!expectedSignature && expectedSignature===actualSignature;
     if(!match) errors.push('Source-to-host MathML structure mismatch');
@@ -128,7 +163,7 @@ function inspectArticle(root, expected) {
       errors.push('Display geometry is unmeasurable, overflowing or collapsed');
     return {rendered:!!actual,errors,text_source:'mathml',text:actual?plain(actual):'',
       source_sha256:want?.source_sha256,structural_match:match,
-      expected_signature:expectedSignature,actual_signature:actualSignature,geometry:measure};
+      expected_signature:expectedSignature,actual_signature:actualSignature,operator_aliases:operatorAliases,geometry:measure};
   });
   return {errors:pageErrors,math};
 }
