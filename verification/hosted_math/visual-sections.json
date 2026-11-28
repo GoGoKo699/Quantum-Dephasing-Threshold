@@ -1,0 +1,14 @@
+{
+  "README.md": [
+    "Run the two-reflection simulation"
+  ],
+  "science/sampling-and-resources.md": [
+    "4. Error of the integer FFT",
+    "5. Exact sampling from a dyadic table",
+    "6. Using the implementation",
+    "8. Quantum gates and implementation accuracy"
+  ],
+  "learning/WATROUS_BRIDGE.md": [
+    "5. One reflection, then every pair"
+  ]
+}
