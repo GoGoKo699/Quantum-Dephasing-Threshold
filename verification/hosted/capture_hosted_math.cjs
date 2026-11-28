@@ -90,16 +90,7 @@ function inspectArticle(root, expected) {
     // A table cell is an inferred row (a sequence), not a fixed-arity operator.
     // GitHub inserts empty mrow alignment nodes; ignore those inside the cell
     // while preserving the cell and row themselves, including empty cells.
-    const cells=tag==='mtd'?children.flat():children;
-    if(tag==='mtd' && e.parentElement?.localName==='mlabeledtr' &&
-       e.parentElement.firstElementChild===e &&
-       cells.length && cells.every(token=>token[0]==='mtext' && token[2]===cells[0][2])) {
-      const label=cells.map(token=>token[1]).join('');
-      // GitHub may split a numeric equation label across text nodes.
-      // Preserve the number and leave the mathematical cells untouched.
-      if(/^\([0-9]+\)$/.test(label)) return [[tag,semantic,[['mtext',label,cells[0][2]]]]];
-    }
-    return [[tag,semantic,cells]];
+    return [[tag,semantic,tag==='mtd'?children.flat():children]];
   }
   function reconcileOperators(expected, actual, tex) {
     if(expected.length!==actual.length) return [];
