@@ -23,7 +23,7 @@ m&=\left\lceil\sqrt{2tu}\right\rceil+u,\qquad\\
 K&=2^{\lceil\log_2(2m)\rceil},\qquad\\
 L&=\log_2 K.
 \end{aligned}
-\tag{1}
+\qquad\text{(1)}
 ```
 
 All ceilings in (1) can be computed by integer comparisons and integer square roots. No floating logarithm or square root is needed. The simulator applies at most
@@ -38,7 +38,7 @@ reflection queries on every run. In particular,
 \begin{aligned}
 Q&=O\!\left(\sqrt{t\log(4/\epsilon)}+\log(4/\epsilon)\right).
 \end{aligned}
-\tag{2}
+\qquad\text{(2)}
 ```
 
 **Finite-bit sampling theorem.** The implementation below constructs a dyadic probability table, samples it using a fixed number of unbiased classical bits, and applies one alternating word. The resulting channel $`\widetilde{\mathcal E}_{t,\epsilon}`$ satisfies
@@ -50,7 +50,7 @@ Q&=O\!\left(\sqrt{t\log(4/\epsilon)}+\log(4/\epsilon)\right).
 &\le\frac{9\epsilon}{16},\qquad\\
 r&=\left\lceil\log_2\frac{32K}{\epsilon}\right\rceil.
 \end{aligned}
-\tag{3}
+\qquad\text{(3)}
 ```
 
 Its classical preprocessing uses $`O(K\log K\,\mathrm{poly}(b))`$ bit operations, where $`b`$ accounts for the rational input length and $`\log((2+t)K/\epsilon)`$. Ordinary classical storage is $`O(K\mathrm{poly}(b))`$ bits. The cost is charged even for a single use; repeated uses at the same time and accuracy can reuse the table. The proof and the more explicit accounting follow.
@@ -65,7 +65,7 @@ Let $`S_t=N_+-N_-`$ with independent $`N_\pm\sim\mathrm{Poisson}(t/2)`$. The exa
 q_a&=\frac1K\sum_{j=0}^{K-1}\phi_j e^{-2\pi i ja/K},\qquad\\
 0&\le a\lt K.
 \end{aligned}
-\tag{4}
+\qquad\text{(4)}
 ```
 
 By finite Fourier orthogonality,
@@ -75,7 +75,7 @@ By finite Fourier orthogonality,
 q_a&=\Pr\{S_t\equiv a\pmod K\}\\
 &=\sum_{\ell\in\mathbb Z}\Pr\{S_t=a+\ell K\}.
 \end{aligned}
-\tag{5}
+\qquad\text{(5)}
 ```
 
 Thus $`q`$ is an ordinary probability distribution. Send residue $`a`$ to its signed representative
@@ -99,7 +99,7 @@ The coupling $`a=S_t\bmod K`$ produces exactly the original word whenever $`-K/2
 &\le4e^{-u}\\
 &\le\frac4{2^u}\le\frac\epsilon2.
 \end{aligned}
-\tag{6}
+\qquad\text{(6)}
 ```
 
 The inequality $`e^{-u}\le2^{-u}`$ lets the certificate use rational numbers throughout. The boundary event in (6) is a harmless enlargement: the representative $`-K/2`$ itself is preserved.
@@ -114,7 +114,7 @@ The Fourier transform must also be computed at finite precision. Set
 \begin{aligned}
 \eta&=\frac{\epsilon}{128K(L+2)}.
 \end{aligned}
-\tag{7}
+\qquad\text{(7)}
 ```
 
 Use fixed-point numbers with scale $`D=2^p`$. An interval is a pair of integers $`(\ell,h)`$ representing $`[\ell/D,h/D]`$. Addition is exact; multiplication and division round the lower endpoint down and the upper endpoint up. Consequently each arithmetic operation preserves enclosure. Python's unbounded integers avoid machine overflow.
@@ -175,7 +175,7 @@ Let $`E_j`$ be the largest complex error after FFT stage $`j`$, before the final
 E_0&\le\eta,\\
 \qquad E_{j+1}&\le(2+\eta)E_j+\eta\,2^j+\eta.
 \end{aligned}
-\tag{8}
+\qquad\text{(8)}
 ```
 
 The terms account, respectively, for previous errors in both butterfly inputs, the approximate unit root multiplying an exact value, and the fixed-point multiplication roundoff. Set $`F_j=E_j/2^j`$. Then
@@ -191,7 +191,7 @@ so
 F_L&\le e^{\eta L/2}\eta(2+L/2)\\
 &\le2\eta(L+2).
 \end{aligned}
-\tag{9}
+\qquad\text{(9)}
 ```
 
 The last bound uses $`\eta L\le1`$, which follows amply from (7). Taking the real part cannot increase the error. Thus the real Fourier output divided by $`KD`$, denoted $`\widehat q`$, satisfies
@@ -201,7 +201,7 @@ The last bound uses $`\eta L\le1`$, which follows amply from (7). Taking the rea
 \|\widehat q-q\|_1&\le\delta,\\
 \qquad\delta&=2K\eta(L+2)=\epsilon/64.
 \end{aligned}
-\tag{10}
+\qquad\text{(10)}
 ```
 
 There is no extra division roundoff: the raw real FFT outputs are retained as integers, and the common factor $`KD`$ cancels in the subsequent exact normalization.
@@ -222,7 +222,7 @@ The normalized probabilities $`v=a/Z`$ obey
 &=|1-Z|+\|a-q\|_1\\
 &\le2\delta=\epsilon/32.
 \end{aligned}
-\tag{11}
+\qquad\text{(11)}
 ```
 
 In the code, normalization is represented by the exact nonnegative integer masses and their sum. No approximate division is needed to define $`v`$.
@@ -242,7 +242,7 @@ lies between zero and $`K-1`$. Add one to each of the first $`d`$ entries. This 
 \left|\frac{w_j}{T}-v_j\right|&\le\frac1T,\qquad\\
 \left\|\frac wT-v\right\|_1&\le\frac K{2^r}\le\frac\epsilon{32}.
 \end{aligned}
-\tag{12}
+\qquad\text{(12)}
 ```
 
 Draw exactly $`r`$ unbiased bits to obtain a uniform integer in $`\{0,\ldots,T-1\}`$. A binary search in the classical cumulative-weight table returns its interval and therefore an exactly distributed dyadic sample. Zero-weight entries are skipped by the same rule. There is no rejection loop and no random upper bound on preprocessing or oracle calls.
@@ -256,7 +256,7 @@ For any fixed set of channels $`\mathcal U_j`$,
 \left\|\sum_j(p_j-q_j)\mathcal U_j\right\|_\diamond
 &\le\sum_j|p_j-q_j|.
 \end{aligned}
-\tag{13}
+\qquad\text{(13)}
 ```
 
 Thus the probability $`\ell_1`$ errors in (11) and (12) are already full diamond-norm error bounds. Adding the aliasing term (6) proves (3):
@@ -315,7 +315,7 @@ Consequently a characteristic-value interval has width at most
 \begin{aligned}
 &O\!\left(\frac{(1+t)p^2+hp}{2^p}\right)+2^{-h},
 \end{aligned}
-\tag{14}
+\qquad\text{(14)}
 ```
 
 with fixed constants independent of $`t,K,\epsilon`$. Its cutoff contribution is at most $`\eta/16`$. A number of precision bits proportional to $`\log(2+t)+\log(1/\eta)`$ therefore satisfies the acceptance inequalities. Doubling the precision does not change the asymptotic bound on total work.
@@ -326,7 +326,7 @@ There are $`O(Kp)`$ elementary-function interval operations and $`KL/2`$ FFT but
 \begin{aligned}
 &O\!\left(K\log K\,\mathrm{poly}(b)\right).
 \end{aligned}
-\tag{15}
+\qquad\text{(15)}
 ```
 
 This expression charges the elementary-function evaluation, the FFT, clipping, normalization, and dyadic table construction. A quadratic-length direct discrete Fourier transform would not give (15); the radix-two factorization is essential to the stated preprocessing cost.
@@ -348,7 +348,7 @@ The exact rational time used by the sampler and the accuracy of the implemented 
 \|e^{t\mathcal L_2}-e^{s\mathcal L_2}\|_\diamond
 &\le2|t-s|,
 \end{aligned}
-\tag{16}
+\qquad\text{(16)}
 ```
 
 because $`\|\mathcal L_2\|_\diamond\le2`$ and every intervening semigroup channel has diamond norm one. If each implemented unitary differs from the corresponding ideal reflection by at most $`\delta`$ in operator norm, its conjugation channel differs by at most $`2\delta`$ in diamond norm. A hybrid argument along a word of length at most $`Q`$ then gives an additional $`2Q\delta`$ error. The synthesized gates need not themselves satisfy exact involution relations for this comparison; they are compared with the ideal gates actually used in the already reduced word.
@@ -361,7 +361,7 @@ Thus a sampler built for rational time $`\widetilde t`$ and accuracy parameter $
 +2|t-\widetilde t|
 +2Q\delta.
 \end{aligned}
-\tag{17}
+\qquad\text{(17)}
 ```
 
 For example, $`|t-\widetilde t|\le\epsilon/16`$ and $`\delta\le\epsilon/(16\max\{1,Q\})`$ make (17) at most $`13\epsilon/16`$. Gate-synthesis costs needed to meet that $`\delta`$ belong in $`G`$. The actual certificate in (3) may be used instead of $`9\epsilon/16`$ for a tighter budget.

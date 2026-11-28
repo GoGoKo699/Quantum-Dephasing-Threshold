@@ -33,6 +33,14 @@ The count is the number of **supplied reflection primitives**, not an intrinsic 
 
 The [self-contained field consequence](science/field-output.md) fixes phases, rates, oracle access, physical embedding and error conventions. It explains why the original system parity witness is exactly field-blind, how known leaf-$`Z`$ loops repair that failure, and why the new triple witness loses its signal under total-photon-number dephasing. The pair's dark-port count witness survives that dephasing. Separate field encoding and output work remain charged.
 
+## Run the two-reflection simulation
+
+1. **Build the classical sample table.** Take the evolution time as a rational number and choose the target channel error. At zero time, return the input. Otherwise use the [certified integer FFT](science/sampling-and-resources.md#4-error-of-the-integer-fft) to approximate the cyclic endpoint law. Clip negative entries, normalize, and [round to a dyadic table](science/sampling-and-resources.md#5-exact-sampling-from-a-dyadic-table).
+2. **Draw one signed length.** Draw the prescribed number of fair classical bits and find their interval in the cumulative table. Convert the returned residue to its signed representative as in the [sampler](science/sampling-and-resources.md#6-using-the-implementation).
+3. **Apply the selected reflections to the supplied input.** Start with A for positive length and B for negative length, alternate for the absolute length, then return the system register. Length zero leaves it unchanged. The mixture over the classical draws simulates the reduced-system evolution on the supplied input, including when it is entangled with a reference.
+
+The [resource account](science/sampling-and-resources.md#8-quantum-gates-and-implementation-accuracy) charges the classical table, random bits, and every supplied reflection call. Include the gates, workspace, and synthesis error of the chosen reflection circuits as well as any time rounding.
+
 ## Read the science
 
 Start with [Model and results](science/model-and-results.md) for the exact oracle, error and quantifier conventions. Then follow the question that interests you:

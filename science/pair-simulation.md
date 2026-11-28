@@ -27,7 +27,7 @@ The total jump rate is one. Put $`\mathcal P=(\mathrm{Ad}_A+\mathrm{Ad}_B)/2`$. 
 e^{t\mathcal L_2}
 &=e^{-t}\sum_{n=0}^{\infty}\frac{t^n}{n!}\mathcal P^n.
 \end{aligned}
-\tag{1}
+\qquad\text{(1)}
 ```
 
 Thus an exact trajectory description first draws $`N\sim\mathrm{Poisson}(t)`$ and then applies $`N`$ independent fair choices of $`A`$ and $`B`$. Equation (1) follows directly from the exponential series; it is an identity of channels, including on inputs entangled with an untouched reference. The constant-rate trajectory viewpoint also appears in the general simulation framework of [Borras and Marvian, Section 4](https://arxiv.org/html/2509.10425v2).
@@ -62,7 +62,7 @@ B W_s=W_{T_B(s)},
 T_A(s)&=s+(-1)^s,\\
 T_B(s)&=s-(-1)^s.
 \end{aligned}
-\tag{2}
+\qquad\text{(2)}
 ```
 
 Each map swaps disjoint neighboring pairs of integers and is itself an involution. At every coordinate, a fair choice of $`A`$ or $`B`$ therefore moves right or left with equal probability. Conditional on the entire past, the next increment is a fair sign; consequently the increments are independent fair signs.
@@ -79,7 +79,7 @@ S_t&=N_+-N_-,\qquad\\
 N_+,N_-&\ \text{independent},\qquad\\
 N_+,N_-&\sim\mathrm{Poisson}(t/2).
 \end{aligned}
-\tag{3}
+\qquad\text{(3)}
 ```
 
 The signed endpoint has the symmetric Skellam distribution. Its probabilities can be defined without special-function notation by
@@ -92,7 +92,7 @@ p_s(t)
 &=e^{-t}I_{|s|}(t),
 \qquad s\in\mathbb Z,
 \end{aligned}
-\tag{4}
+\qquad\text{(4)}
 ```
 
 where the last equality defines the relevant modified Bessel function. Equivalently, the characteristic and moment-generating functions are
@@ -103,7 +103,7 @@ where the last equality defines the relevant modified Bessel function. Equivalen
 \qquad\\
 \mathbb E e^{\lambda S_t}&=e^{t(\cosh\lambda-1)}.
 \end{aligned}
-\tag{5}
+\qquad\text{(5)}
 ```
 
 **Exact pair identity.** For every $`t\ge 0`$ and every pair of Hermitian involutions,
@@ -113,7 +113,7 @@ where the last equality defines the relevant modified Bessel function. Equivalen
 e^{t\mathcal L_2}
 &=\sum_{s\in\mathbb Z}p_s(t)\mathrm{Ad}_{W_s}.
 \end{aligned}
-\tag{6}
+\qquad\text{(6)}
 ```
 
 **Proof.** Expand the semigroup by (1). For each chronological word, (2) identifies a coordinate $`s`$ with the same operator product $`W_s`$. Summing probabilities of all words with that coordinate gives (3)–(4). Since every substitution is an exact operator identity, the resulting equality holds on the system tensored with any reference. The weights sum to one, and the series converges in diamond norm. ∎
@@ -126,7 +126,7 @@ An ideal exact draw from (4) requires $`|S_t|`$ reflection queries. Its first tw
 \mathbb E S_t^2&=t,\qquad\\
 \mathbb E|S_t|&\le\sqrt t.
 \end{aligned}
-\tag{7}
+\qquad\text{(7)}
 ```
 
 The final inequality is Cauchy–Schwarz. It is an expected-cost statement. A worst-case query theorem additionally needs a cap, and a finite implementation additionally needs an efficient endpoint sampler. Those are separate steps below and in the [resource account](sampling-and-resources.md).
@@ -142,7 +142,7 @@ For $`x\gt 0`$ and $`t\gt 0`$, the endpoint obeys the two-sided Bernstein bound
 \Pr\{|S_t|\ge x\}
 &\le 2\exp\!\left[-\frac{x^2}{2(t+x/3)}\right].
 \end{aligned}
-\tag{8}
+\qquad\text{(8)}
 ```
 
 Here is a direct proof that also fixes the constants. For $`0\le\lambda\lt 3`$,
@@ -163,7 +163,7 @@ x\ge\sqrt{2tu}+u
 \quad\Longrightarrow\quad
 \Pr\{|S_t|\ge x\}\le2e^{-u}.
 \end{aligned}
-\tag{9}
+\qquad\text{(9)}
 ```
 
 Indeed, substituting $`x=\sqrt{2tu}+u`$ into $`x^2-2u(t+x/3)`$ gives a nonnegative expression, and the exponent in (8) increases with $`x`$.
@@ -186,7 +186,7 @@ Draw the exact endpoint. Apply $`W_{S_t}`$ if $`|S_t|\lt M`$; otherwise apply th
 &\le2\Pr\{|S_t|\ge M\}\\
 &\le\epsilon.
 \end{aligned}
-\tag{10}
+\qquad\text{(10)}
 ```
 
 This uses at most $`M-1`$ queries on every run. There is no postselection, failure flag, or conditioning on an unobserved event: the tail is assigned an ordinary output channel. All branches implement a unitary channel, so their classical mixture is a physical trace-preserving map.
@@ -212,7 +212,7 @@ q_r&=
 e^{t(\cos(2\pi j/K)-1)}e^{-2\pi i jr/K},
 \qquad r=0,\ldots,K-1.
 \end{aligned}
-\tag{11}
+\qquad\text{(11)}
 ```
 
 The discrete Fourier orthogonality identity gives
